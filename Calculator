@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BUTT DA Calculator</title>
+  <meta name="description" content="BUTT DA Calculator — clean, branded, responsive HTML calculator" />
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --accent1:#ff6b6b; /* coral */
+      --accent2:#ffb86b; /* warm gold */
+      --glass: rgba(255,255,255,0.04);
+      --btn: rgba(255,255,255,0.06);
+      --text: #e6eef8;
+      --muted: #9fb0c8;
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(255,107,107,0.06), transparent 8%),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(255,184,107,0.03), transparent 8%),
+                  var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+    }
+
+    .container{
+      width:360px;
+      max-width:95vw;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    header.brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .logo{
+      width:54px;height:54px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b1220;font-size:18px;
+      box-shadow: 0 6px 18px rgba(255,107,107,0.12);
+    }
+    .brand h1{font-size:18px;margin:0;line-height:1}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    .screen{
+      background:var(--glass);
+      border-radius:12px;padding:14px;margin-bottom:12px;min-height:82px;display:flex;flex-direction:column;justify-content:center;
+      gap:6px;overflow:hidden
+    }
+    .expression{font-size:14px;color:var(--muted);word-break:break-all;min-height:18px}
+    .result{font-size:28px;font-weight:700;line-height:1}
+
+    .grid{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+    }
+    .btn{
+      border-radius:12px;padding:14px;font-size:16px;border:0;background:var(--btn);color:var(--text);cursor:pointer;user-select:none;box-shadow: 0 6px 14px rgba(2,6,23,0.6);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.op{background:linear-gradient(180deg,rgba(255,107,107,0.12),rgba(255,184,107,0.06));color:#fff;font-weight:600}
+    .btn.equal{grid-column:span 2;background:linear-gradient(90deg,var(--accent1),var(--accent2));font-size:18px}
+    .btn.wide{grid-column:span 2}
+    .btn.clear{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}
+    .small-btn{background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+    /* Responsive tweaks */
+    @media (max-width:420px){
+      .container{width:96vw;padding:14px}
+      .result{font-size:24px}
+    }
+
+    /* focus styles */
+    .btn:focus{outline:2px solid rgba(255,107,107,0.15)}
+  </style>
+</head>
+<body>
+  <main class="container" role="application" aria-label="BUTT DA Calculator">
+    <header class="brand">
+      <div class="logo" aria-hidden="true">BUTT</div>
+      <div>
+        <h1>BUTT DA Calculator</h1>
+        <p>Fast • Friendly • Branded</p>
+      </div>
+    </header>
+
+    <section class="screen" id="screen" aria-live="polite">
+      <div class="expression" id="expression" aria-hidden="true">0</div>
+      <div class="result" id="result">0</div>
+    </section>
+
+    <section class="grid" role="group" aria-label="Calculator buttons">
+      <button class="btn clear" data-action="clear" title="Clear (AC)">AC</button>
+      <button class="btn" data-action="back" title="Backspace">⌫</button>
+      <button class="btn" data-value="%">%</button>
+      <button class="btn op" data-value="/">÷</button>
+
+      <button class="btn" data-value="7">7</button>
+      <button class="btn" data-value="8">8</button>
+      <button class="btn" data-value="9">9</button>
+      <button class="btn op" data-value="*">×</button>
+
+      <button class="btn" data-value="4">4</button>
+      <button class="btn" data-value="5">5</button>
+      <button class="btn" data-value="6">6</button>
+      <button class="btn op" data-value="-">−</button>
+
+      <button class="btn" data-value="1">1</button>
+      <button class="btn" data-value="2">2</button>
+      <button class="btn" data-value="3">3</button>
+      <button class="btn op" data-value="+">+</button>
+
+      <button class="btn" data-value="0" class="wide">0</button>
+      <button class="btn" data-value=".">.</button>
+      <button class="btn equal" data-action="equals" title="Equals">=</button>
+    </section>
+
+    <div class="footer">
+      <div>Brought to you by <strong>BUTT DA</strong></div>
+      <div>
+        <button class="small-btn" id="copyBtn" title="Copy result">Copy</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function(){
+      const exprEl = document.getElementById('expression');
+      const resultEl = document.getElementById('result');
+      const grid = document.querySelector('.grid');
+      const copyBtn = document.getElementById('copyBtn');
+
+      let expression = '';
+      let lastResult = null;
+
+      function sanitizeExpression(raw) {
+        // replace display symbols with JS-friendly ones
+        return raw.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s+/g,'');
+      }
+
+      function updateScreen(){
+        exprEl.textContent = expression || '0';
+        resultEl.textContent = lastResult === null ? '0' : String(lastResult);
+      }
+
+      function appendValue(val){
+        // Basic rules: prevent two operators in a row, handle percent, leading zeroes
+        if(val === '%'){
+          // percentage: treat previous number as percent of 1 (e.g. 50% -> 0.5)
+          try{
+            const sanitized = sanitizeExpression(expression);
+            if(!sanitized) return;
+            const computed = eval(sanitized);
+            lastResult = computed/100;
+            updateScreen();
+            expression = String(lastResult);
+            return;
+          }catch(e){return}
+        }
+
+        const ops = ['+','-','*','/','.'];
+        const lastChar = expression.slice(-1);
+        if(ops.includes(val)){
+          if(!expression && (val !== '-')) return; // only allow leading minus
+          if(ops.includes(lastChar)){
+            // replace last operator
+            expression = expression.slice(0,-1) + val;
+            updateScreen();
+            return;
+          }
+        }
+
+        expression += val;
+        updateScreen();
+      }
+
+      function clearAll(){ expression=''; lastResult=null; updateScreen(); }
+      function backspace(){ expression = expression.slice(0,-1); updateScreen(); }
+
+      function compute(){
+        if(!expression) return;
+        try{
+          const sanitized = sanitizeExpression(expression);
+          // safe-eval basic: reject letters
+          if(/[a-zA-Z]/.test(sanitized)) throw new Error('Invalid');
+          // Evaluate
+          const value = Function('return ('+sanitized+')')();
+          if(typeof value === 'number' && isFinite(value)){
+            lastResult = Math.round((value + Number.EPSILON) * 1e12) / 1e12; // trim float noise
+            expression = String(lastResult);
+            updateScreen();
+          }else{
+            throw new Error('Bad result');
+          }
+        }catch(e){
+          lastResult = 'Error';
+          updateScreen();
+          setTimeout(()=>{ lastResult = null; updateScreen(); }, 1200);
+        }
+      }
+
+      grid.addEventListener('click', (e)=>{
+        const btn = e.target.closest('button');
+        if(!btn) return;
+        const v = btn.getAttribute('data-value');
+        const action = btn.getAttribute('data-action');
+        if(action === 'clear') return clearAll();
+        if(action === 'back') return backspace();
+        if(action === 'equals') return compute();
+        if(v) return appendValue(v);
+      });
+
+      // keyboard support
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){ e.preventDefault(); compute(); return; }
+        if(e.key === 'Backspace'){ e.preventDefault(); backspace(); return; }
+        if(e.key === 'Escape'){ clearAll(); return; }
+        const allowed = '0123456789+-/*.';
+        if(allowed.includes(e.key)){
+          appendValue(e.key);
+          return;
+        }
+        if(e.key === '%') appendValue('%');
+      });
+
+      copyBtn.addEventListener('click', async ()=>{
+        try{
+          await navigator.clipboard.writeText(String(lastResult ?? expression ?? '0'));
+          copyBtn.textContent = 'Copied!';
+          setTimeout(()=> copyBtn.textContent='Copy',900);
+        }catch(e){
+          copyBtn.textContent = 'Fail';
+          setTimeout(()=> copyBtn.textContent='Copy',900);
+        }
+      });
+
+      // Initialize
+      clearAll();
+    })();
+  </script>
+</body>
+</html>
