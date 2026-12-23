@@ -1,0 +1,11 @@
+version: 1
+name: crypto-research-tool
+runtime: python
+entry: server.py
+startCommand:
+  type: stdio
+  command: python server.py
+bridge:
+  mode: stdio
+configSchema:
+  source: code
