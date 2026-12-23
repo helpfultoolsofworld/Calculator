@@ -1,6 +1,3 @@
-[![MCPize](https://mcpize.com/badge/@alyanhashmi302/crypto-research-tool-2)](https://mcpize.com/mcp/crypto-research-tool-2)
-
-```markdown
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +23,17 @@
 </head>
 <body>
 <header>BUTT DA — All‑in‑One Calculator</header>
+[![MCPize](https://mcpize.com/badge/@alyanhashmi302/crypto-research-tool-2)](https://mcpize.com/mcp/crypto-research-tool-2)
 
+## Connect via MCPize
+
+Connect this MCP server to Claude Code using the MCPize CLI.
+
+```bash
+npx mcpize install crypto-research-tool-2 --client claude-code
+```
+
+Or connect at: **https://mcpize.com/mcp/crypto-research-tool-2**
 <nav>
  <a href="#basic">Basic</a>
  <a href="#scientific">Scientific</a>
@@ -145,15 +152,3 @@ function progConvert(){ let v=parseInt(document.getElementById('progInput').valu
 
 </body>
 </html>
-
-```
-
-## Connect via MCPize
-
-Connect this MCP server to Claude Code using the MCPize CLI.
-
-```bash
-npx mcpize install crypto-research-tool-2 --client claude-code
-```
-
-Or connect at: **https://mcpize.com/mcp/crypto-research-tool-2**
