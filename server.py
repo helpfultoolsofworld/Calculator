@@ -7,7 +7,7 @@ MCP server (stdio, JSON-RPC) with 3 paid tools for AI agents:
 Monetization: list on MCPize with x402 per-call USDC pricing ($0.05/call)
 so payout goes straight to a crypto wallet (no Stripe needed).
 """
-import json, sys, urllib.request
+import json, sys, urllib.request, urllib.parse
 
 PAIRS = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD", "XRP": "XRPUSD",
          "DOGE": "XDGUSD", "ADA": "ADAUSD", "LINK": "LINKUSD", "LTC": "LTCUSD"}
@@ -38,6 +38,52 @@ def market_summary():
     return {"btc": coin_price("BTC"), "eth": coin_price("ETH"),
             "fear_greed": fear_greed()}
 
+def best_pair(query):
+    data = fetch("https://api.dexscreener.com/latest/dex/search?q=" +
+                 urllib.parse.quote(query))
+    pairs = data.get("pairs") or []
+    if not pairs:
+        return None
+    return max(pairs, key=lambda p: (p.get("liquidity") or {}).get("usd") or 0)
+
+def summarize(p):
+    liq = (p.get("liquidity") or {}).get("usd") or 0
+    vol = (p.get("volume") or {}).get("h24") or 0
+    tx = (p.get("txns") or {}).get("h24") or {}
+    return {"token": p["baseToken"]["symbol"], "name": p["baseToken"]["name"],
+            "chain": p.get("chainId"), "dex": p.get("dexId"),
+            "price_usd": p.get("priceUsd"), "liquidity_usd": liq,
+            "volume_24h_usd": vol, "buys_24h": tx.get("buys"),
+            "sells_24h": tx.get("sells"),
+            "change_24h_pct": (p.get("priceChange") or {}).get("h24"),
+            "pair_url": p.get("url")}
+
+def token_verdict(token=""):
+    p = best_pair(token)
+    if not p:
+        return {"token": token, "verdict": "NOT_FOUND", "score": 0}
+    s = summarize(p)
+    score = 0
+    score += 40 if s["liquidity_usd"] > 500000 else 30 if s["liquidity_usd"] > 100000 else 18 if s["liquidity_usd"] > 20000 else 5
+    score += 30 if s["volume_24h_usd"] > 1000000 else 22 if s["volume_24h_usd"] > 100000 else 12 if s["volume_24h_usd"] > 10000 else 3
+    buys, sells = s["buys_24h"] or 0, s["sells_24h"] or 0
+    score += 30 if buys + sells > 1000 else 20 if buys + sells > 200 else 10 if buys + sells > 20 else 2
+    verdict = "STRONG" if score >= 75 else "OK" if score >= 50 else "RISKY" if score >= 30 else "DANGER"
+    return {**s, "safety_score": score, "verdict": verdict,
+            "note": "Liquidity/volume/activity based score, not financial advice."}
+
+def pair_info(token=""):
+    p = best_pair(token)
+    return summarize(p) if p else {"token": token, "error": "No pair found"}
+
+def trending_tokens():
+    data = fetch("https://api.dexscreener.com/token-boosts/top/v1")
+    out = []
+    for t in (data or [])[:10]:
+        out.append({"chain": t.get("chainId"), "token_address": t.get("tokenAddress"),
+                    "url": t.get("url")})
+    return {"trending": out}
+
 TOOLS = [
     {"name": "coin_price", "description": "Live crypto price with 24h change, high, low and volume. Supports BTC, ETH, SOL, XRP, DOGE, ADA, LINK, LTC.",
      "inputSchema": {"type": "object", "properties": {"coin": {"type": "string"}}, "required": ["coin"]}},
@@ -45,10 +91,19 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "market_summary", "description": "BTC price, ETH price and Fear/Greed Index in one call.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "token_verdict", "description": "Token safety verdict and score out of 100 from liquidity, 24h volume and trade activity. Give a token symbol or contract address.",
+     "inputSchema": {"type": "object", "properties": {"token": {"type": "string"}}, "required": ["token"]}},
+    {"name": "pair_info", "description": "Best trading pair for a token: price, liquidity, 24h volume, buys/sells and price change.",
+     "inputSchema": {"type": "object", "properties": {"token": {"type": "string"}}, "required": ["token"]}},
+    {"name": "trending_tokens", "description": "Top boosted/trending tokens across chains right now.",
+     "inputSchema": {"type": "object", "properties": {}}},
 ]
 FUNCS = {"coin_price": lambda a: coin_price(a.get("coin", "BTC")),
          "fear_greed": lambda a: fear_greed(),
-         "market_summary": lambda a: market_summary()}
+         "market_summary": lambda a: market_summary(),
+         "token_verdict": lambda a: token_verdict(a.get("token", "")),
+         "pair_info": lambda a: pair_info(a.get("token", "")),
+         "trending_tokens": lambda a: trending_tokens()}
 
 def handle(msg):
     method, mid = msg.get("method"), msg.get("id")
